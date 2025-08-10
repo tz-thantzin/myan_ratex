@@ -52,7 +52,7 @@ class _ForexExchangeAppState extends State<ForexExchangeApp> {
               ),
             ),
           )..add(FetchLastestExchangeRate()),
-          child: const LatestExchangeRateView(),
+          child: LatestExchangeRateView(),
         ),
       ),
     );

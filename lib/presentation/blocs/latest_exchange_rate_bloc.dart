@@ -10,7 +10,7 @@ part 'latest_exchange_rate_state.dart';
 class LatestExchangeRateBloc
     extends Bloc<LatestExchangeRateEvent, LatestExchangeRateState> {
   final LatestExchangeRateUseCase _latestExchangeRateUseCase;
-  Map<String, String> _allRates = {};
+  Map<String, String> _allRates = <String, String>{};
 
   LatestExchangeRateBloc({
     required LatestExchangeRateUseCase latestExchangeRateUseCase,
@@ -27,7 +27,7 @@ class LatestExchangeRateBloc
     emit(LatestExchangeRateLoading());
     try {
       final Forex forex = await _latestExchangeRateUseCase.getLatestRates();
-      _allRates = Map.of(forex.rates); // Clone to avoid mutation
+      _allRates = <String, String>{...forex.rates}; // Clone to avoid mutation
       emit(LatestExchangeRateLoaded(forex: forex, filteredRates: _allRates));
     } catch (e) {
       emit(LatestExchangeRateError(e.toString()));
@@ -39,13 +39,14 @@ class LatestExchangeRateBloc
     Emitter<LatestExchangeRateState> emit,
   ) {
     if (state is LatestExchangeRateLoaded) {
-      final currentState = state as LatestExchangeRateLoaded;
+      final LatestExchangeRateLoaded currentState =
+          state as LatestExchangeRateLoaded;
       final String query = event.query.toLowerCase();
 
       // Search
       List<MapEntry<String, String>> filtered = _allRates.entries
           .where(
-            (entry) =>
+            (MapEntry<String, String> entry) =>
                 entry.key.toLowerCase().contains(query) ||
                 entry.value.toLowerCase().contains(query),
           )
@@ -54,16 +55,21 @@ class LatestExchangeRateBloc
       // Filter
       switch (event.filterOption) {
         case FilterOption.alphabetical:
-          filtered.sort((a, b) => a.key.compareTo(b.key));
+          filtered.sort(
+            (MapEntry<String, String> a, MapEntry<String, String> b) =>
+                a.key.compareTo(b.key),
+          );
           break;
         case FilterOption.highestRate:
           filtered.sort(
-            (a, b) => double.parse(b.value).compareTo(double.parse(a.value)),
+            (MapEntry<String, String> a, MapEntry<String, String> b) =>
+                double.parse(b.value).compareTo(double.parse(a.value)),
           );
           break;
         case FilterOption.lowestRate:
           filtered.sort(
-            (a, b) => double.parse(a.value).compareTo(double.parse(b.value)),
+            (MapEntry<String, String> a, MapEntry<String, String> b) =>
+                double.parse(a.value).compareTo(double.parse(b.value)),
           );
           break;
         case FilterOption.none:
@@ -71,7 +77,11 @@ class LatestExchangeRateBloc
       }
 
       // Emit updated state with filtered list
-      emit(currentState.copyWith(filteredRates: Map.fromEntries(filtered)));
+      emit(
+        currentState.copyWith(
+          filteredRates: Map<String, String>.fromEntries(filtered),
+        ),
+      );
     }
   }
 }
