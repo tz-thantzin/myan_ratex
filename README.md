@@ -26,6 +26,12 @@ A Flutter app displaying the latest foreign exchange rates from the Central Bank
 ## Rates List
 <img src="assets/screenshots/home_screen.png"  alt="Showing Currency list" width="400"/>
 
+## Search
+<img src="assets/screenshots/search.png"  alt="Showing search result" width="400"/>
+
+## Sorting Filter
+<img src="assets/screenshots/sorting_filter_result.png"  alt="Showing sorting filter result" width="400"/>
+
 ## Getting Started
 
 ### Prerequisites
@@ -38,7 +44,6 @@ A Flutter app displaying the latest foreign exchange rates from the Central Bank
 ### Installation
 
 1. Clone the repository:
-
 ```bash
 $ git clone https://github.com/tz-thantzin/myan_ratex.git
 $ cd cbm_forex_rates

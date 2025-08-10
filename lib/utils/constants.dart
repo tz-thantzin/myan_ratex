@@ -64,3 +64,21 @@ extension ApiPathExtension on ApiPath {
     }
   }
 }
+
+// None, Alphabetical, Highest Rate, Lowest Rate
+enum FilterOption { none, alphabetical, highestRate, lowestRate }
+
+extension FilterOptionExtension on FilterOption {
+  String get name {
+    switch (this) {
+      case FilterOption.none:
+        return 'None';
+      case FilterOption.alphabetical:
+        return 'Alphabetical';
+      case FilterOption.highestRate:
+        return 'Highest Rate';
+      case FilterOption.lowestRate:
+        return 'Lowest Rate';
+    }
+  }
+}

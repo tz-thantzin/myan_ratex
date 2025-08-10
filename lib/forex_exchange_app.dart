@@ -6,8 +6,8 @@ import 'package:http/http.dart' as http;
 import 'data/data_sources/exchange_rate_datasource.dart';
 import 'data/repositories/exchange_rate_impl.dart';
 import 'domain/usecases/exchange_rate_usecase.dart';
-import 'presentation/blocs/exchange_rate_bloc.dart';
-import 'presentation/screens/lastest_exchange_rate_view.dart';
+import 'presentation/blocs/latest_exchange_rate_bloc.dart';
+import 'presentation/screens/latest_exchange_rate/lastest_exchange_rate_view.dart';
 
 class ForexExchangeApp extends StatefulWidget {
   const ForexExchangeApp({required http.Client client, super.key})
@@ -44,14 +44,14 @@ class _ForexExchangeAppState extends State<ForexExchangeApp> {
           ),
         ),
         debugShowCheckedModeBanner: false,
-        home: BlocProvider<ExchangeRateBloc>(
-          create: (BuildContext context) => ExchangeRateBloc(
-            exchangeRateUseCase: ExchangeRateUseCase(
+        home: BlocProvider<LatestExchangeRateBloc>(
+          create: (BuildContext context) => LatestExchangeRateBloc(
+            latestExchangeRateUseCase: LatestExchangeRateUseCase(
               ExchangeRateImpl(
                 ExchangeRateDatasource(httpClient: widget.httpClient),
               ),
             ),
-          )..add(LastestExchangeRateRequested()),
+          )..add(FetchLastestExchangeRate()),
           child: const LatestExchangeRateView(),
         ),
       ),

@@ -1,10 +1,10 @@
 import '../entities/forex.dart';
 import '../repositories/exchange_rate_repository.dart';
 
-class ExchangeRateUseCase {
+class LatestExchangeRateUseCase {
   final ExchangeRateRepository repository;
 
-  ExchangeRateUseCase(this.repository);
+  LatestExchangeRateUseCase(this.repository);
 
   Future<Forex> getLatestRates() => repository.getLatestRates();
   void dispose() => repository.getLatestRates();
