@@ -15,39 +15,37 @@ class LatestExchangeRateView extends StatelessWidget {
     return Scaffold(
       body: BlocBuilder<LatestExchangeRateBloc, LatestExchangeRateState>(
         builder: (BuildContext context, LatestExchangeRateState state) {
-          if (state is LatestExchangeRateLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
+          List<MapEntry<String, String>> rates = <MapEntry<String, String>>[];
+          String formattedDate = '';
 
           if (state is LatestExchangeRateLoaded) {
-            final List<MapEntry<String, String>> rates = state
-                .filteredRates
-                .entries
-                .toList();
-            final String formattedDate = formatTimestamp(state.forex.timestamp);
+            rates = state.filteredRates.entries.toList();
+            formattedDate = formatTimestamp(state.forex.timestamp);
+          }
 
-            return CustomScrollView(
-              slivers: <Widget>[
-                SliverAppBar(
-                  title: const Text(
-                    'CBM Forex Rates',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                  floating: true,
-                  snap: true,
-                  backgroundColor: Colors.indigo,
-                  bottom: PreferredSize(
-                    preferredSize: Size.fromHeight(120.h),
-                    child: SearchFilterBar(
-                      onSearchChanged: (String query, FilterOption filter) {
-                        context.read<LatestExchangeRateBloc>().add(
-                          FilterExchangeRates(query, filter),
-                        );
-                      },
-                    ),
+          return CustomScrollView(
+            slivers: <Widget>[
+              SliverAppBar(
+                title: const Text(
+                  'CBM Forex Rates',
+                  style: TextStyle(color: Colors.white),
+                ),
+                floating: true,
+                snap: true,
+                backgroundColor: Colors.indigo,
+                bottom: PreferredSize(
+                  preferredSize: Size.fromHeight(120.h),
+                  child: SearchFilterBar(
+                    onSearchChanged: (String query, FilterOption filter) {
+                      context.read<LatestExchangeRateBloc>().add(
+                        FilterExchangeRates(query, filter),
+                      );
+                    },
                   ),
                 ),
-                // Show "Rates as of" inside list
+              ),
+
+              if (state is LatestExchangeRateLoaded)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(12.r),
@@ -61,31 +59,51 @@ class LatestExchangeRateView extends StatelessWidget {
                     ),
                   ),
                 ),
-                SliverList(
-                  delegate: SliverChildBuilderDelegate((
-                    BuildContext context,
-                    int index,
-                  ) {
-                    final String currencyCode = rates[index].key;
-                    final String rate = rates[index].value;
-                    final String displayedRate = formatRate(currencyCode, rate);
-                    return _buildRateCard(currencyCode, displayedRate);
-                  }, childCount: rates.length),
+
+              if (state is LatestExchangeRateLoading)
+                SliverFillRemaining(
+                  child: const Center(child: CircularProgressIndicator()),
+                )
+              else if (state is LatestExchangeRateLoaded) ...<Widget>[
+                if (rates.isEmpty)
+                  SliverFillRemaining(
+                    child: Center(
+                      child: Text(
+                        'No results found',
+                        style: TextStyle(fontSize: 16.sp),
+                      ),
+                    ),
+                  )
+                else
+                  SliverList(
+                    delegate: SliverChildBuilderDelegate((
+                      BuildContext context,
+                      int index,
+                    ) {
+                      final String currencyCode = rates[index].key;
+                      final String rate = rates[index].value;
+                      final String displayedRate = formatRate(
+                        currencyCode,
+                        rate,
+                      );
+                      return _buildRateCard(currencyCode, displayedRate);
+                    }, childCount: rates.length),
+                  ),
+              ] else if (state is LatestExchangeRateError)
+                SliverFillRemaining(
+                  child: Center(
+                    child: Text(
+                      'Error: ${state.message}',
+                      style: TextStyle(color: Colors.red, fontSize: 16.sp),
+                    ),
+                  ),
+                )
+              else
+                SliverFillRemaining(
+                  child: const Center(child: Text('No information to show')),
                 ),
-              ],
-            );
-          }
-
-          if (state is LatestExchangeRateError) {
-            return Center(
-              child: Text(
-                'Error: ${state.message}',
-                style: TextStyle(color: Colors.red, fontSize: 16.sp),
-              ),
-            );
-          }
-
-          return const Center(child: Text('No information to show'));
+            ],
+          );
         },
       ),
     );
@@ -103,6 +121,7 @@ class LatestExchangeRateView extends StatelessWidget {
           children: <Widget>[
             Text(
               currencyCode,
+              key: Key('currency_code_$currencyCode'),
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
@@ -111,6 +130,7 @@ class LatestExchangeRateView extends StatelessWidget {
             ),
             Text(
               displayedRate,
+              key: Key('currency_rate_$currencyCode'),
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w600,

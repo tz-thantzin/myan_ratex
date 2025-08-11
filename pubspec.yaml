@@ -33,6 +33,7 @@ dev_dependencies:
   mockito: ^5.5.0
   build_runner: ^2.6.0
   flutter_launcher_icons: "^0.14.4"
+  test_screenshot: ^0.0.8
 
 flutter_launcher_icons:
   android: "launcher_icon"

@@ -23,6 +23,7 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
       child: Column(
         children: <Widget>[
           TextField(
+            key: Key(WidgetKey.searchCurrency),
             controller: _searchController,
             decoration: InputDecoration(
               hintText: 'Search currency...',

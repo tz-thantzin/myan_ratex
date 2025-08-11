@@ -82,3 +82,7 @@ extension FilterOptionExtension on FilterOption {
     }
   }
 }
+
+class WidgetKey {
+  static const String searchCurrency = 'search_currency';
+}
