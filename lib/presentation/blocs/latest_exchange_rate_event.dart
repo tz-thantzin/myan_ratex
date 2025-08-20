@@ -13,3 +13,5 @@ final class FilterExchangeRates extends LatestExchangeRateEvent {
   final FilterOption filterOption;
   const FilterExchangeRates(this.query, this.filterOption);
 }
+
+final class ToggleSearch extends LatestExchangeRateEvent {}

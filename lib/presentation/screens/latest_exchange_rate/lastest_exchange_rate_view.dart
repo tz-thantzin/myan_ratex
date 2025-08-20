@@ -8,126 +8,227 @@ import '../../../utils/text_styles.dart';
 import '../../../utils/utils.dart';
 import '../../blocs/latest_exchange_rate_bloc.dart';
 import '../../widgets/rate_card.dart';
-import 'search_filter_bar.dart';
+import 'filter_view.dart';
 
-class LatestExchangeRateView extends StatelessWidget {
-  const LatestExchangeRateView({Key? key}) : super(key: key);
+class LatestExchangeRateView extends StatefulWidget {
+  const LatestExchangeRateView({super.key});
+
+  @override
+  State<LatestExchangeRateView> createState() => _LatestExchangeRateViewState();
+}
+
+class _LatestExchangeRateViewState extends State<LatestExchangeRateView>
+    with SingleTickerProviderStateMixin {
+  final TextEditingController _searchController = TextEditingController();
+  late final AnimationController _animController;
+  late final Animation<Offset> _slideIn;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _slideIn = Tween<Offset>(
+      begin: const Offset(1, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final LatestExchangeRateBloc bloc = context.read<LatestExchangeRateBloc>();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'CBM Forex Rates',
-          style: AppTextStyles.appTitle.copyWith(color: AppColors.white),
-        ),
-        backgroundColor: AppColors.indigo,
-        centerTitle: true,
-      ),
-      body: CustomScrollView(
-        slivers: <Widget>[
-          SliverPersistentHeader(
-            delegate: SearchHeaderSliver(
-              onSearchChanged: (String query, FilterOption filterOption) =>
-                  bloc.add(FilterExchangeRates(query, filterOption)),
-            ),
-          ),
+    return BlocListener<LatestExchangeRateBloc, LatestExchangeRateState>(
+      listener: (BuildContext context, LatestExchangeRateState state) {
+        if (state is LatestExchangeRateLoaded) {
+          if (state.isSearching) {
+            _animController.forward();
+          } else {
+            _animController.reverse();
+          }
+        }
+      },
+      child: BlocBuilder<LatestExchangeRateBloc, LatestExchangeRateState>(
+        builder: (BuildContext context, LatestExchangeRateState state) {
+          final bool isSearching = state is LatestExchangeRateLoaded
+              ? state.isSearching
+              : false;
+          final FilterOption filterOption = state is LatestExchangeRateLoaded
+              ? state.selectedFilter
+              : FilterOption.none;
 
-          // Only rebuild date label when timestamp changes
-          BlocSelector<LatestExchangeRateBloc, LatestExchangeRateState, String>(
-            selector: (LatestExchangeRateState state) =>
-                state is LatestExchangeRateLoaded
-                ? formatTimestamp(state.forex.timestamp)
-                : '',
-            builder: (_, String formattedDate) {
-              return formattedDate.isEmpty
-                  ? const SliverToBoxAdapter(child: SizedBox.shrink())
-                  : RateResultDate(formattedDate);
-            },
-          ),
-
-          // Map each state to its sliver
-          BlocBuilder<LatestExchangeRateBloc, LatestExchangeRateState>(
-            builder: (BuildContext context, LatestExchangeRateState state) {
-              if (state is LatestExchangeRateLoading) {
-                return const SliverFillRemaining(
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              if (state is LatestExchangeRateError) {
-                return SliverFillRemaining(
-                  child: Center(
+          return Scaffold(
+            appBar: AppBar(
+              title: Stack(
+                children: <Widget>[
+                  Visibility(
+                    visible: !isSearching,
                     child: Text(
-                      'System Error\nPlease Try Again Later',
-                      style: TextStyle(color: Colors.red, fontSize: 16.sp),
-                    ),
-                  ),
-                );
-              }
-
-              if (state is LatestExchangeRateLoaded) {
-                final List<MapEntry<String, String>> rates = state
-                    .filteredRates
-                    .entries
-                    .toList();
-                if (rates.isEmpty) {
-                  return SliverFillRemaining(
-                    child: Center(
-                      child: Text(
-                        'No information to show',
-                        style: TextStyle(fontSize: 16.sp),
+                      'CBM Forex Rates',
+                      style: AppTextStyles.appTitle.copyWith(
+                        color: AppColors.white,
                       ),
                     ),
-                  );
-                }
+                  ),
 
-                return SliverList(
-                  delegate: SliverChildBuilderDelegate((
-                    BuildContext context,
-                    int index,
-                  ) {
-                    final MapEntry<String, String> entry = rates[index];
-                    final String displayed = formatRate(entry.key, entry.value);
-                    return RateCard(currency: entry.key, rate: displayed);
-                  }, childCount: rates.length),
-                );
-              }
+                  Visibility(
+                    visible: isSearching,
+                    child: SlideTransition(
+                      position: _slideIn,
+                      child: Center(
+                        child: SizedBox(
+                          height: 36.h,
+                          child: TextField(
+                            key: Key(WidgetKey.searchCurrency),
+                            controller: _searchController,
+                            style: TextStyle(
+                              color: Colors.black87,
+                              fontSize: 14.sp,
+                            ),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 12.w,
+                                vertical: 8.h,
+                              ),
+                              hintText: 'Search currency',
+                              hintStyle: TextStyle(
+                                color: Colors.black38,
+                                fontSize: 14.sp,
+                              ),
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8.r),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                            onChanged: (String value) => bloc.add(
+                              FilterExchangeRates(value, filterOption),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: <Widget>[
+                IconButton(
+                  onPressed: () =>
+                      openFilterMenu(context, _searchController.text),
+                  icon: Icon(Icons.filter_list_outlined, color: Colors.white),
+                ),
+                IconButton(
+                  icon: Icon(
+                    isSearching ? Icons.close : Icons.search,
+                    color: Colors.white,
+                  ),
+                  onPressed: () => bloc.add(ToggleSearch()),
+                ),
+              ],
+              backgroundColor: AppColors.indigo,
+              centerTitle: true,
+            ),
+            body: CustomScrollView(
+              slivers: <Widget>[
+                // Only rebuild date label when timestamp changes
+                BlocSelector<
+                  LatestExchangeRateBloc,
+                  LatestExchangeRateState,
+                  String
+                >(
+                  selector: (LatestExchangeRateState state) =>
+                      state is LatestExchangeRateLoaded
+                      ? formatTimestamp(state.forex.timestamp)
+                      : '',
+                  builder: (_, String formattedDate) {
+                    return formattedDate.isEmpty
+                        ? const SliverToBoxAdapter(child: SizedBox.shrink())
+                        : RateResultDate(formattedDate);
+                  },
+                ),
 
-              return const SliverFillRemaining(
-                child: Center(child: Text('No information to show')),
-              );
-            },
-          ),
-        ],
+                // Map each state to its sliver
+                BlocBuilder<LatestExchangeRateBloc, LatestExchangeRateState>(
+                  builder:
+                      (BuildContext context, LatestExchangeRateState state) {
+                        if (state is LatestExchangeRateLoading) {
+                          return const SliverFillRemaining(
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+
+                        if (state is LatestExchangeRateError) {
+                          return SliverFillRemaining(
+                            child: Center(
+                              child: Text(
+                                'System Error\nPlease Try Again Later',
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 16.sp,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+
+                        if (state is LatestExchangeRateLoaded) {
+                          final List<MapEntry<String, String>> rates = state
+                              .filteredRates
+                              .entries
+                              .toList();
+                          if (rates.isEmpty) {
+                            return SliverFillRemaining(
+                              child: Center(
+                                child: Text(
+                                  'No information to show',
+                                  style: TextStyle(fontSize: 16.sp),
+                                ),
+                              ),
+                            );
+                          }
+
+                          return SliverList(
+                            delegate: SliverChildBuilderDelegate((
+                              BuildContext context,
+                              int index,
+                            ) {
+                              final MapEntry<String, String> entry =
+                                  rates[index];
+                              final String displayed = formatRate(
+                                entry.key,
+                                entry.value,
+                              );
+                              return RateCard(
+                                currency: entry.key,
+                                rate: displayed,
+                              );
+                            }, childCount: rates.length),
+                          );
+                        }
+
+                        return const SliverFillRemaining(
+                          child: Center(child: Text('No information to show')),
+                        );
+                      },
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
-}
-
-class SearchHeaderSliver extends SliverPersistentHeaderDelegate {
-  final void Function(String, FilterOption) onSearchChanged;
-
-  SearchHeaderSliver({required this.onSearchChanged});
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
-    return Container(
-      color: AppColors.indigo,
-      child: SearchFilterBar(onSearchChanged: onSearchChanged),
-    );
-  }
-
-  @override
-  double get maxExtent => 156.h;
-
-  @override
-  double get minExtent => 0;
-
-  @override
-  bool shouldRebuild(covariant SearchHeaderSliver old) => false;
 }
 
 class RateResultDate extends StatelessWidget {

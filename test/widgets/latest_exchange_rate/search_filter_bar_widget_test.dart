@@ -10,7 +10,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:myan_ratex/presentation/screens/latest_exchange_rate/search_filter_bar.dart';
+import 'package:myan_ratex/presentation/screens/latest_exchange_rate/filter_view.dart';
 import 'package:myan_ratex/utils/constants.dart';
 
 void main() {
@@ -26,7 +26,7 @@ void main() {
         builder: (_, __) {
           return MaterialApp(
             home: Scaffold(
-              body: SearchFilterBar(
+              body: FilterView(
                 onSearchChanged: (String query, FilterOption filter) {
                   receivedQuery = query;
                   receivedFilter = filter;

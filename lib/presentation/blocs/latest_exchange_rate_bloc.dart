@@ -18,6 +18,7 @@ class LatestExchangeRateBloc
        super(LatestExchangeRateInitial()) {
     on<FetchLastestExchangeRate>(_onFetchLatestExchangeRate);
     on<FilterExchangeRates>(_onFilterExchangeRates);
+    on<ToggleSearch>(_onToggleSearch);
   }
 
   Future<void> _onFetchLatestExchangeRate(
@@ -80,8 +81,19 @@ class LatestExchangeRateBloc
       emit(
         currentState.copyWith(
           filteredRates: Map<String, String>.fromEntries(filtered),
+          selectedFilter: event.filterOption,
         ),
       );
+    }
+  }
+
+  void _onToggleSearch(
+    ToggleSearch event,
+    Emitter<LatestExchangeRateState> emit,
+  ) {
+    final LatestExchangeRateState current = state;
+    if (current is LatestExchangeRateLoaded) {
+      emit(current.copyWith(isSearching: !current.isSearching));
     }
   }
 }

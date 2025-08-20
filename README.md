@@ -30,7 +30,7 @@ A Flutter app displaying the latest foreign exchange rates from the Central Bank
 <img src="assets/screenshots/search.png"  alt="Showing search result" width="400"/>
 
 ## Sorting Filter
-<img src="assets/screenshots/sorting_filter_result.png"  alt="Showing sorting filter result" width="400"/>
+<img src="assets/screenshots/sorting_filter.png"  alt="Showing sorting filter" width="400"/>
 
 ## Getting Started
 
