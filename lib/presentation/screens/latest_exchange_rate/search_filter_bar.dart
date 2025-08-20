@@ -18,9 +18,10 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.all(12.r),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           TextField(
             key: Key(WidgetKey.searchCurrency),

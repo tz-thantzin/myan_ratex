@@ -3,141 +3,139 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../utils/constants.dart';
+import '../../../utils/text_styles.dart';
+import '../../../utils/themes.dart';
 import '../../../utils/utils.dart';
 import '../../blocs/latest_exchange_rate_bloc.dart';
+import '../../widgets/my_app_bar.dart';
+import '../../widgets/rate_card.dart';
 import 'search_filter_bar.dart';
 
 class LatestExchangeRateView extends StatelessWidget {
-  const LatestExchangeRateView({super.key});
+  const LatestExchangeRateView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final LatestExchangeRateBloc bloc = context.read<LatestExchangeRateBloc>();
+
     return Scaffold(
-      body: BlocBuilder<LatestExchangeRateBloc, LatestExchangeRateState>(
-        builder: (BuildContext context, LatestExchangeRateState state) {
-          List<MapEntry<String, String>> rates = <MapEntry<String, String>>[];
-          String formattedDate = '';
+      body: CustomScrollView(
+        slivers: <Widget>[
+          const MyAppBar('CBM Forex Rates'),
+          SliverPersistentHeader(
+            delegate: SearchHeaderSliver(
+              onSearchChanged: (String query, FilterOption filterOption) =>
+                  bloc.add(FilterExchangeRates(query, filterOption)),
+            ),
+          ),
 
-          if (state is LatestExchangeRateLoaded) {
-            rates = state.filteredRates.entries.toList();
-            formattedDate = formatTimestamp(state.forex.timestamp);
-          }
+          // Only rebuild date label when timestamp changes
+          BlocSelector<LatestExchangeRateBloc, LatestExchangeRateState, String>(
+            selector: (LatestExchangeRateState state) =>
+                state is LatestExchangeRateLoaded
+                ? formatTimestamp(state.forex.timestamp)
+                : '',
+            builder: (_, String formattedDate) {
+              return formattedDate.isEmpty
+                  ? const SliverToBoxAdapter(child: SizedBox.shrink())
+                  : RateResultDate(formattedDate);
+            },
+          ),
 
-          return CustomScrollView(
-            slivers: <Widget>[
-              SliverAppBar(
-                title: const Text(
-                  'CBM Forex Rates',
-                  style: TextStyle(color: Colors.white),
-                ),
-                floating: true,
-                snap: true,
-                backgroundColor: Colors.indigo,
-                bottom: PreferredSize(
-                  preferredSize: Size.fromHeight(120.h),
-                  child: SearchFilterBar(
-                    onSearchChanged: (String query, FilterOption filter) {
-                      context.read<LatestExchangeRateBloc>().add(
-                        FilterExchangeRates(query, filter),
-                      );
-                    },
-                  ),
-                ),
-              ),
+          // Map each state to its sliver
+          BlocBuilder<LatestExchangeRateBloc, LatestExchangeRateState>(
+            builder: (BuildContext context, LatestExchangeRateState state) {
+              if (state is LatestExchangeRateLoading) {
+                return const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
 
-              if (state is LatestExchangeRateLoaded)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.all(12.r),
-                    child: Text(
-                      'Rates as of: $formattedDate',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.indigo,
-                      ),
-                    ),
-                  ),
-                ),
-
-              if (state is LatestExchangeRateLoading)
-                SliverFillRemaining(
-                  child: const Center(child: CircularProgressIndicator()),
-                )
-              else if (state is LatestExchangeRateLoaded) ...<Widget>[
-                if (rates.isEmpty)
-                  SliverFillRemaining(
-                    child: Center(
-                      child: Text(
-                        'No results found',
-                        style: TextStyle(fontSize: 16.sp),
-                      ),
-                    ),
-                  )
-                else
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate((
-                      BuildContext context,
-                      int index,
-                    ) {
-                      final String currencyCode = rates[index].key;
-                      final String rate = rates[index].value;
-                      final String displayedRate = formatRate(
-                        currencyCode,
-                        rate,
-                      );
-                      return _buildRateCard(currencyCode, displayedRate);
-                    }, childCount: rates.length),
-                  ),
-              ] else if (state is LatestExchangeRateError)
-                SliverFillRemaining(
+              if (state is LatestExchangeRateError) {
+                return SliverFillRemaining(
                   child: Center(
                     child: Text(
-                      'Error: ${state.message}',
+                      'System Error\nPlease Try Again Later',
                       style: TextStyle(color: Colors.red, fontSize: 16.sp),
                     ),
                   ),
-                )
-              else
-                SliverFillRemaining(
-                  child: const Center(child: Text('No information to show')),
-                ),
-            ],
-          );
-        },
+                );
+              }
+
+              if (state is LatestExchangeRateLoaded) {
+                final List<MapEntry<String, String>> rates = state
+                    .filteredRates
+                    .entries
+                    .toList();
+                if (rates.isEmpty) {
+                  return SliverFillRemaining(
+                    child: Center(
+                      child: Text(
+                        'No information to show',
+                        style: TextStyle(fontSize: 16.sp),
+                      ),
+                    ),
+                  );
+                }
+
+                return SliverList(
+                  delegate: SliverChildBuilderDelegate((
+                    BuildContext context,
+                    int index,
+                  ) {
+                    final MapEntry<String, String> entry = rates[index];
+                    final String displayed = formatRate(entry.key, entry.value);
+                    return RateCard(currency: entry.key, rate: displayed);
+                  }, childCount: rates.length),
+                );
+              }
+
+              return const SliverFillRemaining(
+                child: Center(child: Text('No information to show')),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
+}
 
-  Widget _buildRateCard(String currencyCode, String displayedRate) {
-    return Card(
-      margin: EdgeInsets.symmetric(vertical: 6.h, horizontal: 12.w),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-      elevation: 3,
+class SearchHeaderSliver extends SliverPersistentHeaderDelegate {
+  final void Function(String, FilterOption) onSearchChanged;
+
+  SearchHeaderSliver({required this.onSearchChanged});
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    return Container(
+      color: AppColors.indigo,
+      child: SearchFilterBar(onSearchChanged: onSearchChanged),
+    );
+  }
+
+  @override
+  double get maxExtent => 156.h;
+
+  @override
+  double get minExtent => 0;
+
+  @override
+  bool shouldRebuild(covariant SearchHeaderSliver old) => false;
+}
+
+class RateResultDate extends StatelessWidget {
+  final String formattedDate;
+  const RateResultDate(this.formattedDate, {Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverToBoxAdapter(
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 20.w),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: <Widget>[
-            Text(
-              currencyCode,
-              key: Key('currency_code_$currencyCode'),
-              style: TextStyle(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.bold,
-                color: Colors.indigo,
-              ),
-            ),
-            Text(
-              displayedRate,
-              key: Key('currency_rate_$currencyCode'),
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey.shade800,
-              ),
-            ),
-          ],
+        padding: EdgeInsets.all(12.r),
+        child: Text(
+          'Rates as of: $formattedDate',
+          style: AppTextStyles.dateLabel,
         ),
       ),
     );
