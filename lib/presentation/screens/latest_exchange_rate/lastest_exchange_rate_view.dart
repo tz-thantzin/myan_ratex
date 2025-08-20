@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../utils/app_colors.dart';
 import '../../../utils/constants.dart';
 import '../../../utils/text_styles.dart';
-import '../../../utils/themes.dart';
 import '../../../utils/utils.dart';
 import '../../blocs/latest_exchange_rate_bloc.dart';
-import '../../widgets/my_app_bar.dart';
 import '../../widgets/rate_card.dart';
 import 'search_filter_bar.dart';
 
@@ -19,9 +18,16 @@ class LatestExchangeRateView extends StatelessWidget {
     final LatestExchangeRateBloc bloc = context.read<LatestExchangeRateBloc>();
 
     return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'CBM Forex Rates',
+          style: AppTextStyles.appTitle.copyWith(color: AppColors.white),
+        ),
+        backgroundColor: AppColors.indigo,
+        centerTitle: true,
+      ),
       body: CustomScrollView(
         slivers: <Widget>[
-          const MyAppBar('CBM Forex Rates'),
           SliverPersistentHeader(
             delegate: SearchHeaderSliver(
               onSearchChanged: (String query, FilterOption filterOption) =>

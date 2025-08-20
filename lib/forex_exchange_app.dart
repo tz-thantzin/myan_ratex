@@ -36,13 +36,7 @@ class _ForexExchangeAppState extends State<ForexExchangeApp> {
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         ),
-        darkTheme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.indigo,
-            brightness: Brightness.dark,
-          ),
-        ),
+        themeMode: ThemeMode.light,
         debugShowCheckedModeBanner: false,
         home: BlocProvider<LatestExchangeRateBloc>(
           create: (BuildContext context) => LatestExchangeRateBloc(

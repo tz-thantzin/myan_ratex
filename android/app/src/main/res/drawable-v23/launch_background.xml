@@ -1,0 +1,14 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- your solid background -->
+    <item android:drawable="@color/splash_bg"/>
+
+    <!-- inset+size wrapper -->
+    <item
+        android:width="180dp"
+        android:height="180dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/splash"
+            android:gravity="center"/>
+    </item>
+</layer-list>
