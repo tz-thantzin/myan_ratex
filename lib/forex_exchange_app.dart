@@ -27,28 +27,47 @@ class _ForexExchangeAppState extends State<ForexExchangeApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(390, 844),
-      minTextAdapt: true,
-      builder: (BuildContext context, Widget? child) => MaterialApp(
-        title: 'Forex Rates',
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        ),
-        themeMode: ThemeMode.light,
-        debugShowCheckedModeBanner: false,
-        home: BlocProvider<LatestExchangeRateBloc>(
-          create: (BuildContext context) => LatestExchangeRateBloc(
-            latestExchangeRateUseCase: LatestExchangeRateUseCase(
-              ExchangeRateImpl(
-                ExchangeRateDatasource(httpClient: widget.httpClient),
-              ),
+    return OrientationBuilder(
+      builder: (BuildContext context, Orientation orientation) {
+        return ScreenUtilInit(
+          designSize: orientation == Orientation.portrait
+              ? const Size(390, 844)
+              : const Size(844, 390),
+          minTextAdapt: true,
+          builder: (BuildContext context, Widget? child) => MaterialApp(
+            title: 'Forex Rates',
+            theme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
             ),
-          )..add(FetchLastestExchangeRate()),
-          child: LatestExchangeRateView(),
-        ),
-      ),
+            themeMode: ThemeMode.light,
+            debugShowCheckedModeBanner: false,
+            builder: (BuildContext context, Widget? child) {
+              final MediaQueryData mediaQuery = MediaQuery.of(context);
+              return MediaQuery(
+                data: mediaQuery.copyWith(
+                  textScaler: TextScaler.linear(
+                    MediaQuery.of(
+                      context,
+                    ).textScaler.scale(1.0).clamp(0.8, 1.2),
+                  ),
+                ),
+                child: child!,
+              );
+            },
+            home: BlocProvider<LatestExchangeRateBloc>(
+              create: (BuildContext context) => LatestExchangeRateBloc(
+                latestExchangeRateUseCase: LatestExchangeRateUseCase(
+                  ExchangeRateImpl(
+                    ExchangeRateDatasource(httpClient: widget.httpClient),
+                  ),
+                ),
+              )..add(FetchLastestExchangeRate()),
+              child: LatestExchangeRateView(),
+            ),
+          ),
+        );
+      },
     );
   }
 }

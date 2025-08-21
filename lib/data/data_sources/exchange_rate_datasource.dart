@@ -16,7 +16,6 @@ class ExchangeRateDatasource {
   Future<ForexModel> fetchLatestExchangeRate() async {
     final String uri = _getUri(apiPath: ApiPath.latest, queryParameter: '');
     final Uri latestExchangeRateRequested = Uri.parse(uri);
-
     final http.Response latestExchangeRateResponse = await _httpClient.get(
       latestExchangeRateRequested,
     );

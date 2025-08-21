@@ -5,7 +5,7 @@ import 'app_colors.dart';
 
 class AppTextStyles {
   static final TextStyle appTitle = TextStyle(
-    fontSize: 24.sp,
+    fontSize: 18.sp,
     fontWeight: FontWeight.w600,
     color: AppColors.white,
   );

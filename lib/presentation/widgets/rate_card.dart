@@ -2,6 +2,7 @@ import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../utils/app_colors.dart';
 import '../../utils/text_styles.dart';
 
 class RateCard extends StatelessWidget {
@@ -13,9 +14,14 @@ class RateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
       margin: EdgeInsets.symmetric(vertical: 6.h, horizontal: 12.w),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        color: AppColors.grey25,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: AppColors.grey300, width: 1.r),
+      ),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 20.w),
         child: Row(
