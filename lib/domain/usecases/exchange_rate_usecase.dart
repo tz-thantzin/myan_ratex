@@ -7,5 +7,5 @@ class LatestExchangeRateUseCase {
   LatestExchangeRateUseCase(this.repository);
 
   Future<Forex> getLatestRates() => repository.getLatestRates();
-  void dispose() => repository.getLatestRates();
+  void dispose() => repository.dispose();
 }

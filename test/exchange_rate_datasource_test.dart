@@ -24,6 +24,21 @@ void main() {
   });
 
   group('fetchLatestExchangeRate', () {
+    test('accepts a timestamp that is a number', () async {
+      when(() => mockHttpClient.get(any())).thenAnswer(
+        (_) async => http.Response(
+          '{"info": "Central Bank of Myanmar", "timestamp": 1798099200, '
+          '"rates": {"USD": "2100.00"}}',
+          200,
+        ),
+      );
+
+      final ForexModel result = await datasource.fetchLatestExchangeRate();
+
+      expect(result.timestamp, '1798099200');
+      expect(result.rates['USD'], '2100.00');
+    });
+
     test('requests the latest rates over HTTPS', () async {
       when(() => mockHttpClient.get(any())).thenAnswer(
         (_) async => http.Response(
