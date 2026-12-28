@@ -10,8 +10,10 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
-  plugins:
-    - custom_lint
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
 
 linter:
   rules:
@@ -31,7 +33,7 @@ linter:
     sort_child_properties_last: true
     sort_unnamed_constructors_first: true
     type_annotate_public_apis: true
-    unnecessary_await_in_return: trueprefer_final_parameters.
+    unnecessary_await_in_return: true
     unnecessary_parenthesis: true
     unnecessary_raw_strings: true
     use_raw_strings: true
