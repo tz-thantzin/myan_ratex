@@ -12,7 +12,7 @@ import '../../widgets/rate_loading.dart';
 import 'filter_view.dart';
 
 class LatestExchangeRateView extends StatefulWidget {
-  const LatestExchangeRateView({Key? key}) : super(key: key);
+  const LatestExchangeRateView({super.key});
 
   @override
   State<LatestExchangeRateView> createState() => _LatestExchangeRateViewState();

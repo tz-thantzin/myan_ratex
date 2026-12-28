@@ -9,8 +9,7 @@ class RateCard extends StatelessWidget {
   final String currency;
   final String rate;
 
-  const RateCard({required this.currency, required this.rate, Key? key})
-    : super(key: key);
+  const RateCard({required this.currency, required this.rate, super.key});
 
   @override
   Widget build(BuildContext context) {

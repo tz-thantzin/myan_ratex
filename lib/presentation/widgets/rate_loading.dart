@@ -8,10 +8,10 @@ class CyclingCurrencyArc extends StatefulWidget {
   final Color color;
 
   const CyclingCurrencyArc({
-    Key? key,
+    super.key,
     this.symbols = const <String>[r'$', '€', '¥', '£', '฿'],
     this.color = AppColors.indigo,
-  }) : super(key: key);
+  });
 
   @override
   State<CyclingCurrencyArc> createState() => _CyclingCurrencyArcState();
@@ -49,7 +49,7 @@ class _CyclingCurrencyArcState extends State<CyclingCurrencyArc>
       height: 80.h,
       child: AnimatedBuilder(
         animation: _controller,
-        builder: (_, __) {
+        builder: (_, _) {
           return Stack(
             alignment: Alignment.center,
             children: <Widget>[

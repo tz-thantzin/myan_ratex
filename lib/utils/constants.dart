@@ -51,7 +51,7 @@ class Constants {
 }
 
 class BaseApi {
-  static const String baseUrl = 'http://forex.cbm.gov.mm/api/';
+  static const String baseUrl = 'https://forex.cbm.gov.mm/api/';
 }
 
 enum ApiPath { latest }

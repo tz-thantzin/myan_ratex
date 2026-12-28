@@ -24,6 +24,23 @@ void main() {
   });
 
   group('fetchLatestExchangeRate', () {
+    test('requests the latest rates over HTTPS', () async {
+      when(() => mockHttpClient.get(any())).thenAnswer(
+        (_) async => http.Response(
+          '{"description": "", "rates": {}, "timestamp": "0"}',
+          200,
+        ),
+      );
+
+      await datasource.fetchLatestExchangeRate();
+
+      verify(
+        () => mockHttpClient.get(
+          Uri.parse('https://forex.cbm.gov.mm/api/latest'),
+        ),
+      ).called(1);
+    });
+
     test('returns ForexModel when response is 200', () async {
       final Map<String, Object> mockResponse = <String, Object>{
         'description': 'Central Bank of Myanmar',
